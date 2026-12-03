@@ -100,9 +100,6 @@ def generate_launch_description():
                 "robot_sn_right:=",
                 LaunchConfiguration("robot_sn_right"),
                 " ",
-                "arm_type:=",
-                LaunchConfiguration("arm_type"),
-                " ",
                 "arm_type_left:=",
                 LaunchConfiguration("arm_type_left"),
                 " ",
@@ -111,6 +108,9 @@ def generate_launch_description():
                 " ",
                 "external_axis_prefix:=",
                 LaunchConfiguration("external_axis_prefix"),
+                " ",
+                "load_head:=",
+                LaunchConfiguration("load_head"),
             ]
         ),
         value_type=str,
@@ -183,11 +183,6 @@ def generate_launch_description():
                 description="Right robot serial number. Required by the paired types.",
             ),
             DeclareLaunchArgument(
-                name="arm_type",
-                default_value="",
-                description="Arm carried by an AICO1 external axis. Empty picks the axis default.",
-            ),
-            DeclareLaunchArgument(
                 name="arm_type_left",
                 default_value="",
                 description="Left arm type for the paired types. Empty picks the default.",
@@ -200,7 +195,12 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 name="external_axis_prefix",
                 default_value="",
-                description="Prefix for external axis links and joints (AICO types).",
+                description="Prefix for external axis links and joints (AICO2 types).",
+            ),
+            DeclareLaunchArgument(
+                name="load_head",
+                default_value="True",
+                description="Flag to load the MICO Head on a MICO robot.",
             ),
             DeclareLaunchArgument(
                 name="load_gripper",

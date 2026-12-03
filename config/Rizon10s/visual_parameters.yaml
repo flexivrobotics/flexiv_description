@@ -151,12 +151,8 @@ visual_parameters:
       mesh:
         package: flexiv_description
         path: meshes/Rizon10s/collision/link6.stl
-  link7:
+  link7_proximal:
     visual:
-      shell:
-        mesh:
-          package: flexiv_description
-          path: meshes/Rizon10s/visual/link7.obj
       ring:
         mesh:
           package: flexiv_description
@@ -169,7 +165,27 @@ visual_parameters:
           roll: 0
           pitch: 0
           yaw: 0
+  link7_distal:
+    visual:
+      shell:
+        origin:
+          x: 0.0
+          y: 0.0
+          z: -0.094
+          roll: 0.0
+          pitch: 0.0
+          yaw: 3.141592653589793
+        mesh:
+          package: flexiv_description
+          path: meshes/Rizon10s/visual/link7.obj
     collision:
+      origin:
+        x: 0.0
+        y: 0.0
+        z: -0.094
+        roll: 0.0
+        pitch: 0.0
+        yaw: 3.141592653589793
       mesh:
         package: flexiv_description
         path: meshes/Rizon10s/collision/link7.stl

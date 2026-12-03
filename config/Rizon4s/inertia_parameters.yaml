@@ -111,19 +111,35 @@ inertia_parameters:
       iyy: 0.009
       iyz: 0.0018
       izz: 0.0042
-  link7:
-    mass: 1.403
+  link7_proximal:
+    mass: 1.020493
     origin:
       x: 0.0
       y: 0.0001
-      z: 0.0544
-      roll: 0
-      pitch: 0
-      yaw: 0
+      z: 0.036
+      roll: 0.0
+      pitch: 0.0
+      yaw: 0.0
     inertia:
-      ixx: 0.0032
+      ixx: 0.001509
+      ixy: 0.0
+      ixz: -1e-06
+      iyy: 0.001507
+      iyz: -2e-06
+      izz: 0.001078
+  link7_distal:
+    mass: 0.382507
+    origin:
+      x: 0.0
+      y: 0.0
+      z: 0.0095
+      roll: 0.0
+      pitch: 0.0
+      yaw: 0.0
+    inertia:
+      ixx: 0.000422
       ixy: 0.0
       ixz: 0.0
-      iyy: 0.0032
+      iyy: 0.000424
       iyz: 0.0
-      izz: 0.0018
+      izz: 0.000722
