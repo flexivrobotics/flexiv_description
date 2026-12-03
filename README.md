@@ -26,6 +26,13 @@ and is read by both `scripts/create_urdf.py` and `launch/view_flexiv.launch.py`.
 `Rizon4R` is mirrored `Rizon4` kinematics and is the default right arm of a pair.
 `Rizon10R` is mirrored `Rizon10` kinematics and is the default right arm of an `AICO2-10` pair.
 
+`Rizon4s` and `Rizon10s` have a wrist force-torque sensor: `link7` is split at its sensing
+frame into `link7_proximal` and `link7_distal`, joined by the fixed joint `link7_ft_sensor`
+that the sensor measures across. `load_mounted_ft_sensor` mounts the add-on FT Sensor
+(`config/FT-Sensor`) on a `Rizon4`, `Rizon4M`, `Rizon4R`, `Rizon10` or `Rizon10R` in place
+of the flange body, `link7_removable_shell`, with the same names from
+`ft_sensor_base_link` at the arm's flange.
+
 **One robot with two arms** — one `robot_sn`, one `FlexivHardwareInterface`:
 
 | `robot_type` | Arms | Torso |
@@ -33,20 +40,18 @@ and is read by both `scripts/create_urdf.py` and `launch/view_flexiv.launch.py`.
 | `Enlight-LL` | Two Enlight-L on `world` | — |
 | `MICO-Core` | Two Enlight-L | fixed |
 | `MICO-Plus` | Two Enlight-L | 2-DoF (yaw + pitch) pan-tilt |
-| `MICO-Ultra` | Two Enlight-L | 2-DoF (waist yaw + pitch) on a mobile base |
+| `MICO-Ultra-D` | Two Enlight-L | 2-DoF (waist yaw + pitch) on a differential drive base |
+| `MICO-Ultra-O` | Two Enlight-L | 2-DoF (waist yaw + pitch) on an omnidirectional drive base |
 
 Arm joints and links are prefixed `left_${robot_sn}_` and `right_${robot_sn}_`, the
 MICO-Plus/Ultra torso uses `${robot_sn}_torso_` (`${robot_sn}_torso_joint1`/`joint2`),
-and all MICO arms reuse the `config/Enlight-L` parameters.
+and all MICO arms reuse the `config/Enlight-L` parameters. The Enlight-LL arms sit on
+the `EXT_AXIS` `left_arm_adapter` and `right_arm_adapter` of its kinematics file.
 
-**Single arm on an external axis** — one `robot_sn`; the axis joints join the arm's
-own hardware interface. Select the arm with `arm_type` (`Rizon4`, `Rizon4s` or
-`Rizon4R`; empty picks `Rizon4`):
-
-| `robot_type` | Actuated axis joints |
-| --- | --- |
-| `AICO1-4-V1` | `joint2` (`joint1` is fixed) |
-| `AICO1-4-V2` | `joint1` (`joint2`, `joint_head` are fixed) |
+Every MICO robot carries the MICO Head (`config/MICO-Head`), fixed to the torso's
+`${robot_sn}_torso_neck_flange`; `load_head:=false` leaves it off. The arms of the MICO and
+AICO2 robots keep their `base_link` frame without a body: the base of each arm lies
+inside the torso, which carries its mass.
 
 **Two paired robots** — `robot_sn_left` **and** `robot_sn_right` are both required,
 driven by one `FlexivDualHardwareInterface`. Select the arms with `arm_type_left`
@@ -55,18 +60,15 @@ and `arm_type_right`; empty picks the arm the model actually carries:
 | `robot_type` | External axis | Default arms |
 | --- | --- | --- |
 | `Rizon-Dual` | none, both arms bolt to `world` using `config/dual_arm_mounting.yaml` | `Rizon4` + `Rizon4R` |
-| `AICO2-4-V1` | 2-DoF | `Rizon4` + `Rizon4R` |
-| `AICO2-4-V2` | 2-DoF | `Rizon4` + `Rizon4R` |
-| `AICO2-4-D3` | 2-DoF | `Rizon4` + `Rizon4R` |
-| `AICO2-4E-D1` | 2-DoF | `Rizon4` + `Rizon4R` |
-| `AICO2-4U-D1` | 2-DoF | `Rizon4` + `Rizon4R` |
-| `AICO2-10-V1` | 2-DoF | `Rizon10` + `Rizon10R` |
-| `AICO2-10-D2` | 2-DoF | `Rizon10` + `Rizon10R` |
-| `AICO2-10E-D1` | 2-DoF | `Rizon10` + `Rizon10R` |
-| `AICO2-10U-D1` | 2-DoF | `Rizon10` + `Rizon10R` |
+| `AICO2-4` | 2-DoF | `Rizon4` + `Rizon4R` |
+| `AICO2-4E` | 2-DoF | `Rizon4` + `Rizon4R` |
+| `AICO2-4U` | 2-DoF | `Rizon4` + `Rizon4R` |
+| `AICO2-10` | 2-DoF | `Rizon10` + `Rizon10R` |
+| `AICO2-10E` | 2-DoF | `Rizon10` + `Rizon10R` |
+| `AICO2-10U` | 2-DoF | `Rizon10` + `Rizon10R` |
 
 Every AICO2 axis exposes `joint1` and `joint2`, named `${external_axis_prefix}` +
-the robot type lowercased with dashes as underscores, e.g. `aico2_10e_d1_joint1`.
+the robot type lowercased with dashes as underscores, e.g. `aico2_10e_joint1`.
 
 Arm prefixes are `left_${robot_sn_left}_` and `right_${robot_sn_right}_`. Since the
 two arms are separate robots, each has its own GPIO block.
@@ -105,7 +107,7 @@ usage: create_urdf.py [-h] [--robot_type ROBOT_TYPE]
                       [--load_gripper] [--gripper_type GRIPPER_TYPE]
                       [--load_mounted_ft_sensor] [--output_path OUTPUT_PATH]
                       [--external_axis_prefix EXTERNAL_AXIS_PREFIX]
-                      [--arm_type ARM_TYPE]
+                      [--no_head]
                       [--robot_sn_left ROBOT_SN_LEFT]
                       [--robot_sn_right ROBOT_SN_RIGHT]
                       [--arm_type_left ARM_TYPE_LEFT]
@@ -136,11 +138,12 @@ optional arguments:
                         Absolute path to replace package://flexiv_description
                         with. (default: '')
 
-External axis (AICO) arguments:
+External axis (AICO2) arguments:
   --external_axis_prefix EXTERNAL_AXIS_PREFIX
                         External axis prefix. (default: '')
-  --arm_type ARM_TYPE   Arm carried by an AICO1 external axis. Empty picks
-                        the axis default. (default: '')
+
+MICO arguments:
+  --no_head             Leave the MICO Head off a MICO robot. (default: False)
 
 Paired-robot arguments (Rizon-Dual and AICO2):
   --robot_sn_left ROBOT_SN_LEFT
@@ -190,7 +193,8 @@ Generate URDF for a dual-arm robot (Enlight-LL or any MICO variant):
 ./scripts/create_urdf.sh --robot_type Enlight-LL --robot_sn Enlight-LL-123456
 ./scripts/create_urdf.sh --robot_type MICO-Core  --robot_sn MICO-Core-123456
 ./scripts/create_urdf.sh --robot_type MICO-Plus  --robot_sn MICO-Plus-123456
-./scripts/create_urdf.sh --robot_type MICO-Ultra --robot_sn MICO-Ultra-123456
+./scripts/create_urdf.sh --robot_type MICO-Ultra-D --robot_sn MICO-Ultra-D-123456
+./scripts/create_urdf.sh --robot_type MICO-Ultra-O --robot_sn MICO-Ultra-O-123456 --no_head
 ```
 
 Generate URDF for a Rizon:
@@ -200,13 +204,6 @@ Generate URDF for a Rizon:
 ./scripts/create_urdf.sh --robot_type Rizon10s --robot_sn Rizon10s-062002
 ```
 
-Generate URDF for a single arm on an AICO1 external axis:
-
-```bash
-./scripts/create_urdf.sh --robot_type AICO1-4-V1 --robot_sn Rizon4-062001
-./scripts/create_urdf.sh --robot_type AICO1-4-V2 --robot_sn Rizon4-062001 --arm_type Rizon4s
-```
-
 Generate URDF for paired robots. Both serial numbers are required, and the output
 is named `<robot_sn_left>_<robot_sn_right>.urdf`:
 
@@ -214,7 +211,7 @@ is named `<robot_sn_left>_<robot_sn_right>.urdf`:
 ./scripts/create_urdf.sh --robot_type Rizon-Dual \
   --robot_sn_left Rizon4-062001 --robot_sn_right Rizon4R-062002
 
-./scripts/create_urdf.sh --robot_type AICO2-10-V1 \
+./scripts/create_urdf.sh --robot_type AICO2-10 \
   --robot_sn_left Rizon10-062003 --robot_sn_right Rizon10R-062004
 ```
 
@@ -236,10 +233,10 @@ Arguments:
   load_mounted_ft_sensor:=BOOL  Flag to load the mounted force torque sensor. (default: 'False')
   robot_sn_left:=SN             Left robot serial number, paired types. (default: '')
   robot_sn_right:=SN            Right robot serial number, paired types. (default: '')
-  arm_type:=TYPE                Arm on an AICO1 external axis. (default: '')
   arm_type_left:=TYPE           Left arm type, paired types. (default: '')
   arm_type_right:=TYPE          Right arm type, paired types. (default: '')
   external_axis_prefix:=PREFIX  Prefix for external axis links/joints. (default: '')
+  load_head:=BOOL               Flag to load the MICO Head on a MICO robot. (default: 'True')
   gui:=BOOL                     Flag to enable joint_state_publisher_gui. (default: 'False')
 ```
 
@@ -255,14 +252,15 @@ Visualize a dual-arm robot (Enlight-LL or any MICO variant):
 ./scripts/visualize_flexiv.sh robot_type:=Enlight-LL robot_sn:=Enlight-LL-123456 gui:=True
 ./scripts/visualize_flexiv.sh robot_type:=MICO-Core  robot_sn:=MICO-Core-123456  gui:=True
 ./scripts/visualize_flexiv.sh robot_type:=MICO-Plus  robot_sn:=MICO-Plus-123456  gui:=True
-./scripts/visualize_flexiv.sh robot_type:=MICO-Ultra robot_sn:=MICO-Ultra-123456 gui:=True
+./scripts/visualize_flexiv.sh robot_type:=MICO-Ultra-D robot_sn:=MICO-Ultra-D-123456 gui:=True
+./scripts/visualize_flexiv.sh robot_type:=MICO-Ultra-O robot_sn:=MICO-Ultra-O-123456 gui:=True load_head:=False
 ```
 
-Visualize a Rizon or an AICO1:
+Visualize a Rizon:
 
 ```bash
-./scripts/visualize_flexiv.sh robot_type:=Rizon4     robot_sn:=Rizon4-062001 gui:=True
-./scripts/visualize_flexiv.sh robot_type:=AICO1-4-V2 robot_sn:=Rizon4-062001 gui:=True
+./scripts/visualize_flexiv.sh robot_type:=Rizon4   robot_sn:=Rizon4-062001 gui:=True
+./scripts/visualize_flexiv.sh robot_type:=Rizon10s robot_sn:=Rizon10s-062002 gui:=True
 ```
 
 Visualize paired robots:
@@ -271,7 +269,7 @@ Visualize paired robots:
 ./scripts/visualize_flexiv.sh robot_type:=Rizon-Dual \
   robot_sn_left:=Rizon4-062001 robot_sn_right:=Rizon4R-062002 gui:=True
 
-./scripts/visualize_flexiv.sh robot_type:=AICO2-10-V1 \
+./scripts/visualize_flexiv.sh robot_type:=AICO2-10 \
   robot_sn_left:=Rizon10-062003 robot_sn_right:=Rizon10R-062004 gui:=True
 ```
 

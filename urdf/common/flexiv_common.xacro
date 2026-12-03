@@ -60,22 +60,25 @@
     name: name of the link
   -->
   <xacro:macro name="get_collisions" params="name">
-    <xacro:property name="collision_config" value="${sec_visual_parameters[name]['collision']}"
-      lazy_eval="false" />
-    <collision name="convex_mesh">
-      <xacro:if value="${'origin' in collision_config}">
-        <origin
-          xyz="${collision_config['origin']['x']} ${collision_config['origin']['y']} ${collision_config['origin']['z']}"
-          rpy="${collision_config['origin']['roll']} ${collision_config['origin']['pitch']} ${collision_config['origin']['yaw']}" />
-      </xacro:if>
-      <xacro:unless value="${'origin' in collision_config}">
-        <origin xyz="0 0 0" rpy="0 0 0" />
-      </xacro:unless>
-      <geometry>
-        <mesh
-          filename="package://${collision_config['mesh']['package']}/${collision_config['mesh']['path']}" />
-      </geometry>
-    </collision>
+    <!-- A link without a collision entry, like the Rizon 4s link7_proximal, has none -->
+    <xacro:if value="${'collision' in sec_visual_parameters[name]}">
+      <xacro:property name="collision_config" value="${sec_visual_parameters[name]['collision']}"
+        lazy_eval="false" />
+      <collision name="convex_mesh">
+        <xacro:if value="${'origin' in collision_config}">
+          <origin
+            xyz="${collision_config['origin']['x']} ${collision_config['origin']['y']} ${collision_config['origin']['z']}"
+            rpy="${collision_config['origin']['roll']} ${collision_config['origin']['pitch']} ${collision_config['origin']['yaw']}" />
+        </xacro:if>
+        <xacro:unless value="${'origin' in collision_config}">
+          <origin xyz="0 0 0" rpy="0 0 0" />
+        </xacro:unless>
+        <geometry>
+          <mesh
+            filename="package://${collision_config['mesh']['package']}/${collision_config['mesh']['path']}" />
+        </geometry>
+      </collision>
+    </xacro:if>
   </xacro:macro>
 
   <!--

@@ -31,20 +31,20 @@ joint_limits:
     lower: -6.3705
     upper: 6.3705
     effort: 21
-    velocity: 5.4105
+    velocity: 5.8119
     soft_lower: -6.2832
     soft_upper: 6.2832
   joint6:
     lower: -2.1817
     upper: 2.1817
     effort: 21
-    velocity: 5.4105
+    velocity: 5.8119
     soft_lower: -2.0944
     soft_upper: 2.0944
   joint7:
     lower: -6.3705
     upper: 6.3705
     effort: 21
-    velocity: 5.4105
+    velocity: 5.8119
     soft_lower: -6.2832
     soft_upper: 6.2832
