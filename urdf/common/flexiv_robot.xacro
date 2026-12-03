@@ -18,15 +18,18 @@
     base_xyz:='0.0 0.0 0.0'
     base_rpy:='0.0 0.0 0.0'
     kinematics_section:=''
+    base_link_body:=true
     ">
 
     <xacro:include filename="$(find flexiv_description)/urdf/common/flexiv_common.xacro" />
     <xacro:compute_arm_prefix arm_prefix="${arm_prefix}" robot_sn="${robot_sn}" />
     <xacro:property name="prefix" value="${computed_arm_prefix}" />
 
-    <xacro:if value="${load_mounted_ft_sensor and robot_type not in ['Rizon4', 'Rizon4R', 'Rizon10', 'Rizon10R']}">
-      ${xacro.warning('load_mounted_ft_sensor is only supported by Rizon4, Rizon4R, Rizon10 and Rizon10R. robot_type \'' + robot_type + '\' does not support a mounted FT sensor.')}
-      ${xacro.fatal('load_mounted_ft_sensor is only supported by Rizon4, Rizon4R, Rizon10 and Rizon10R. robot_type \'' + robot_type + '\' does not support a mounted FT sensor.')}
+    <!-- The arms with a flange body the FT Sensor can be mounted in place of -->
+    <xacro:property name="ft_sensor_arms" value="${['Rizon4', 'Rizon4M', 'Rizon4R', 'Rizon10', 'Rizon10R']}" />
+    <xacro:if value="${load_mounted_ft_sensor and robot_type not in ft_sensor_arms}">
+      ${xacro.warning('load_mounted_ft_sensor is only supported by ' + ', '.join(ft_sensor_arms) + '. robot_type \'' + robot_type + '\' does not support a mounted FT sensor.')}
+      ${xacro.fatal('load_mounted_ft_sensor is only supported by ' + ', '.join(ft_sensor_arms) + '. robot_type \'' + robot_type + '\' does not support a mounted FT sensor.')}
     </xacro:if>
 
     <xacro:property name="gripper_types"
@@ -57,6 +60,7 @@
       create_base_joint="${create_base_joint}"
       base_xyz="${base_xyz}"
       base_rpy="${base_rpy}"
+      base_link_body="${base_link_body}"
     />
 
   </xacro:macro>

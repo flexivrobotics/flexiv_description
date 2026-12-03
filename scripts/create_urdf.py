@@ -132,7 +132,7 @@ if __name__ == "__main__":
     ROBOT_TYPE_GROUPS = load_robot_types(os.getcwd())
     PAIRED_TYPES = ROBOT_TYPE_GROUPS["paired"]
     ROBOT_TYPES = [t for group in ROBOT_TYPE_GROUPS.values() for t in group]
-    # Only the AICO models sit on an external axis; Rizon-Dual is paired without one.
+    # Only the AICO2 models sit on an external axis; Rizon-Dual is paired without one.
     EXTERNAL_AXIS_TYPES = [t for t in ROBOT_TYPES if t.startswith("AICO")]
     GRIPPER_TYPES = load_gripper_types(os.getcwd())
 
@@ -165,15 +165,15 @@ if __name__ == "__main__":
         help="Absolute path to replace package://flexiv_description with.",
     )
 
-    # External axis (AICO) options.
+    # External axis (AICO2) options.
     parser.add_argument(
         "--external_axis_prefix", type=str, default="", help="External axis prefix."
     )
+    # MICO options.
     parser.add_argument(
-        "--arm_type",
-        type=str,
-        default="",
-        help="Arm carried by an AICO1 external axis. Empty picks the axis default.",
+        "--no_head",
+        action="store_true",
+        help="Leave the MICO Head off a MICO robot.",
     )
 
     # Paired-robot options, used by the types in the 'paired' group.
@@ -274,7 +274,7 @@ if __name__ == "__main__":
                 "load_gripper": str(args.load_gripper).lower(),
                 "gripper_type": args.gripper_type,
                 "load_mounted_ft_sensor": str(args.load_mounted_ft_sensor).lower(),
-                "arm_type": args.arm_type,
+                "load_head": str(not args.no_head).lower(),
             }
         )
 

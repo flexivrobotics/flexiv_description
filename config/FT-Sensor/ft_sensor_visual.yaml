@@ -1,0 +1,47 @@
+visual_parameters:
+  link7_proximal:
+    visual:
+      shell:
+        mesh:
+          package: flexiv_description
+          path: meshes/FT-Sensor/visual/proximal.obj
+    collision:
+      origin:
+        x: 0
+        y: 0
+        z: 0
+        roll: -1.5708
+        pitch: 0
+        yaw: 0
+      mesh:
+        package: flexiv_description
+        path: meshes/FT-Sensor/collision/proximal.stl
+  link7_distal:
+    visual:
+      shell:
+        mesh:
+          package: flexiv_description
+          path: meshes/FT-Sensor/visual/distal.obj
+      ring:
+        origin:
+          x: 0
+          y: 0
+          z: 0
+          roll: 0
+          pitch: 0
+          yaw: 0
+        mesh:
+          package: flexiv_description
+          path: meshes/FT-Sensor/visual/ring.obj
+          scale: 0.039 0.039 0.002
+    collision:
+      origin:
+        x: 0
+        y: 0
+        z: 0
+        roll: -1.5708
+        pitch: 0
+        yaw: 0
+      mesh:
+        package: flexiv_description
+        path: meshes/FT-Sensor/collision/distal.stl

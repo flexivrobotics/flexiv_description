@@ -1,0 +1,66 @@
+inertia_parameters:
+  # Massless: the sensor takes the place of the arm flange, which has no mass of its own
+  ft_sensor_base_link:
+    mass: 0
+    origin:
+      x: 0
+      y: 0
+      z: 0
+      roll: 0
+      pitch: 0
+      yaw: 0
+    inertia:
+      ixx: 0
+      ixy: 0
+      ixz: 0
+      iyy: 0
+      iyz: 0
+      izz: 0
+  link7_proximal:
+    mass: 0.2485
+    origin:
+      x: 0
+      y: 0
+      z: 0.0148
+      roll: 0.0
+      pitch: 0.0
+      yaw: 0.0
+    inertia:
+      ixx: 0.000149
+      ixy: 0
+      ixz: 0
+      iyy: 0.000149
+      iyz: 0
+      izz: 0.000282
+  link7_distal:
+    mass: 0.249
+    origin:
+      x: 0
+      y: 0
+      z: 0.0085
+      roll: 0
+      pitch: 0
+      yaw: 0
+    inertia:
+      ixx: 1.05E-4
+      ixy: 0
+      ixz: 0
+      iyy: 1.05E-4
+      iyz: -0
+      izz: 1.81E-4
+  ft_sensor_flange:
+    mass: 1E-4
+    origin:
+      x: 0
+      y: 0
+      z: 0
+      roll: 0.0
+      pitch: 0.0
+      yaw: 0.0
+    inertia:
+      ixx: 1E-7
+      ixy: 0
+      ixz: 0
+      iyy: 1E-7
+      iyz: 0
+      izz: 1E-7

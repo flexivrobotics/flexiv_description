@@ -1,0 +1,49 @@
+inertia_parameters:
+  base_link:
+    mass: 162
+    origin:
+      x: 0.00036864
+      y: -2.2548E-06
+      z: 0.24081
+      roll: 0.0
+      pitch: 0.0
+      yaw: 0.0
+    inertia:
+      ixx: 3.781980223
+      ixy: -0.065
+      ixz: 0.018
+      iyy: 9.496
+      iyz: 0.073
+      izz: 7.029
+  link1:
+    mass: 8.5
+    origin:
+      x: -0.0013583
+      y: 3.2038E-06
+      z: 0.081361
+      roll: 0.0
+      pitch: 0.0
+      yaw: 0.0
+    inertia:
+      ixx: 0.133
+      ixy: -0.003
+      ixz: 0.031
+      iyy: 0.122
+      iyz: -0.006
+      izz: 0.048
+  link2:
+    mass: 18.5
+    origin:
+      x: -0.011412
+      y: -0.00044055
+      z: 0.15578
+      roll: 0.0
+      pitch: 0.0
+      yaw: 0.0
+    inertia:
+      ixx: 0.419
+      ixy: -0.001
+      ixz: -0.067
+      iyy: 0.410
+      iyz: -0.001
+      izz: 0.128

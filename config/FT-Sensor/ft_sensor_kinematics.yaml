@@ -1,0 +1,22 @@
+kinematics:
+  ft_sensor_base_link_to_link7_proximal:
+    x: 0
+    y: 0
+    z: -0.016
+    roll: 0
+    pitch: 0
+    yaw: 0
+  link7_ft_sensor:
+    x: 0
+    y: 0
+    z: 0.0235
+    roll: 0
+    pitch: 0
+    yaw: 0
+  link7_distal_to_flange:
+    x: 0.0
+    y: 0.0
+    z: 0.0285
+    roll: 0
+    pitch: 0
+    yaw: 0

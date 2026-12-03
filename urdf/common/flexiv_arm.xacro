@@ -3,6 +3,12 @@
 
   <xacro:include filename="$(find flexiv_description)/urdf/common/flexiv_common.xacro" />
 
+  <!-- Model constants of the Rizon wrist, from Flexiv's robot model data. -->
+  <!-- Sensing frame of the Rizon 4s and 10s wrist sensor, from link7_proximal. -->
+  <xacro:property name="integrated_ft_sensor_z" value="0.094" />
+  <!-- Flange body of the Rizon, from the flange back towards link7. -->
+  <xacro:property name="removable_shell_depth" value="0.016" />
+
   <xacro:macro name="flexiv_arm"
     params="
     prefix
@@ -16,6 +22,7 @@
     base_xyz:='0.0 0.0 0.0'
     base_rpy:='0.0 0.0 0.0'
     kinematics_section:=''
+    base_link_body:=true
     ">
 
     <xacro:read_model_data
@@ -25,9 +32,9 @@
       inertia_parameters_file="${inertia_parameters_file}"
       visual_parameters_file="${visual_parameters_file}"
       load_mounted_ft_sensor="${load_mounted_ft_sensor}"
-      sensor_kinematics_file="$(find flexiv_description)/config/FT03/ft_sensor_kinematics.yaml"
-      sensor_inertia_file="$(find flexiv_description)/config/FT03/ft_sensor_inertia.yaml"
-      sensor_visual_file="$(find flexiv_description)/config/FT03/ft_sensor_visual.yaml"
+      sensor_kinematics_file="$(find flexiv_description)/config/FT-Sensor/ft_sensor_kinematics.yaml"
+      sensor_inertia_file="$(find flexiv_description)/config/FT-Sensor/ft_sensor_inertia.yaml"
+      sensor_visual_file="$(find flexiv_description)/config/FT-Sensor/ft_sensor_visual.yaml"
     />
 
     <xacro:if value="${create_base_joint}">
@@ -86,35 +93,86 @@
       <xacro:get_joint_limits name="joint6" />
     </joint>
 
+    <!-- The Rizon 4s and 10s split link7 at their wrist sensor's sensing frame -->
+    <xacro:property name="integrated_ft_sensor"
+      value="${'link7_proximal' in sec_inertia_parameters and not load_mounted_ft_sensor}" />
+    <xacro:property name="link7_name" value="${'link7_proximal' if integrated_ft_sensor else 'link7'}" />
+
     <joint name="${prefix}joint7" type="revolute">
       <parent link="${prefix}link6" />
-      <child link="${prefix}link7" />
+      <child link="${prefix}${link7_name}" />
       <xacro:get_kinematics name="joint7" />
       <xacro:get_joint_axis name="joint7" />
       <xacro:get_joint_limits name="joint7" />
     </joint>
 
-    <joint name="${prefix}link7_to_flange" type="fixed">
-      <parent link="${prefix}link7" />
-      <xacro:if value="${load_mounted_ft_sensor}">
-        <child link="${prefix}wrist-sensor.base_link" />
-      </xacro:if>
-      <xacro:unless value="${load_mounted_ft_sensor}">
+    <xacro:if value="${integrated_ft_sensor}">
+      <!-- The sensor measures the wrench across this joint. link7_to_flange stays the
+           calibrated pose of the flange in link7_proximal, so the distal part takes the rest. -->
+      <xacro:property name="flange_kin" value="${sec_kinematics['link7_to_flange']}" />
+      <joint name="${prefix}link7_ft_sensor" type="fixed">
+        <parent link="${prefix}link7_proximal" />
+        <child link="${prefix}link7_distal" />
+        <origin xyz="0 0 ${integrated_ft_sensor_z}" rpy="0 0 ${pi}" />
+      </joint>
+      <joint name="${prefix}link7_distal_to_flange" type="fixed">
+        <parent link="${prefix}link7_distal" />
         <child link="${prefix}flange" />
-      </xacro:unless>
-      <xacro:get_kinematics name="link7_to_flange" />
-    </joint>
+        <origin xyz="${-flange_kin['x']} ${-flange_kin['y']} ${flange_kin['z'] - integrated_ft_sensor_z}"
+          rpy="${flange_kin['roll']} ${flange_kin['pitch']} ${flange_kin['yaw'] - pi}" />
+      </joint>
+    </xacro:if>
+
+    <xacro:unless value="${integrated_ft_sensor}">
+      <joint name="${prefix}link7_to_flange" type="fixed">
+        <parent link="${prefix}link7" />
+        <xacro:if value="${load_mounted_ft_sensor}">
+          <child link="${prefix}ft_sensor_base_link" />
+        </xacro:if>
+        <xacro:unless value="${load_mounted_ft_sensor}">
+          <child link="${prefix}flange" />
+        </xacro:unless>
+        <xacro:get_kinematics name="link7_to_flange" />
+      </joint>
+    </xacro:unless>
+
+    <!-- Flange body: the end of link7 the FT Sensor is mounted in place of, 16 mm short of
+         the flange. Mass only; its meshes are part of link7's. -->
+    <xacro:if value="${'link7_removable_shell' in sec_inertia_parameters and not load_mounted_ft_sensor}">
+      <xacro:property name="shell_kin" value="${sec_kinematics['link7_to_flange']}" />
+      <joint name="${prefix}link7_to_removable_shell" type="fixed">
+        <parent link="${prefix}link7" />
+        <child link="${prefix}link7_removable_shell" />
+        <origin
+          xyz="${shell_kin['x']} ${shell_kin['y']} ${shell_kin['z'] - (removable_shell_depth if shell_kin['z'] >= 0 else -removable_shell_depth)}"
+          rpy="${shell_kin['roll']} ${shell_kin['pitch']} ${shell_kin['yaw']}" />
+      </joint>
+      <link name="${prefix}link7_removable_shell">
+        <xacro:get_inertias name="link7_removable_shell" />
+      </link>
+    </xacro:if>
 
     <xacro:if value="${add_world_link}">
       <link name="world">
       </link>
     </xacro:if>
 
+    <!-- base_link_body:=false keeps the frame but leaves the body out: the arms of the
+         MICO and AICO2 robots have their base inside the torso, which carries its mass. -->
     <link name="${prefix}base_link">
-      <xacro:get_inertias name="base_link" />
-      <xacro:get_visuals name="base_link" />
-      <xacro:get_collisions name="base_link" />
-      <xacro:get_workspace name="base_link" />
+      <xacro:if value="${base_link_body}">
+        <xacro:get_inertias name="base_link" />
+        <xacro:get_visuals name="base_link" />
+        <xacro:get_collisions name="base_link" />
+        <xacro:get_workspace name="base_link" />
+      </xacro:if>
+      <xacro:unless value="${base_link_body}">
+        <inertial>
+          <mass value="0" />
+          <origin rpy="0 0 0" xyz="0 0 0" />
+          <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0" />
+        </inertial>
+      </xacro:unless>
     </link>
 
     <link name="${prefix}link1">
@@ -153,51 +211,72 @@
       <xacro:get_collisions name="link6" />
     </link>
 
-    <link name="${prefix}link7">
-      <xacro:get_inertias name="link7" />
-      <xacro:get_visuals name="link7" />
-      <xacro:get_collisions name="link7" />
-    </link>
+    <xacro:unless value="${integrated_ft_sensor}">
+      <link name="${prefix}link7">
+        <xacro:get_inertias name="link7" />
+        <xacro:get_visuals name="link7" />
+        <xacro:get_collisions name="link7" />
+      </link>
+    </xacro:unless>
 
+    <xacro:if value="${integrated_ft_sensor}">
+      <link name="${prefix}link7_proximal">
+        <xacro:get_inertias name="link7_proximal" />
+        <xacro:get_visuals name="link7_proximal" />
+        <xacro:get_collisions name="link7_proximal" />
+      </link>
+
+      <link name="${prefix}link7_distal">
+        <xacro:get_inertias name="link7_distal" />
+        <xacro:get_visuals name="link7_distal" />
+        <xacro:get_collisions name="link7_distal" />
+      </link>
+    </xacro:if>
+
+    <!-- FT Sensor: named as the wrist sensor of a Rizon 4s, so it reads the same way.
+         Its root takes the place of the arm's flange. -->
     <xacro:if value="${load_mounted_ft_sensor}">
-      <joint name="${prefix}wrist-sensor.remove_rizon_flange_body" type="fixed">
-        <xacro:get_kinematics name="wrist_sensor_remove_rizon_flange_body" />
-        <parent link="${prefix}wrist-sensor.base_link" />
-        <child link="${prefix}wrist-sensor.proximal_link" />
+      <joint name="${prefix}ft_sensor_base_link_to_link7_proximal" type="fixed">
+        <xacro:get_kinematics name="ft_sensor_base_link_to_link7_proximal" />
+        <parent link="${prefix}ft_sensor_base_link" />
+        <child link="${prefix}link7_proximal" />
         <axis xyz="0 0 1" />
       </joint>
 
-      <joint name="${prefix}wrist-sensor.proximal_link_to_sensing_frame" type="fixed">
-        <xacro:get_kinematics name="wrist_sensor_proximal_link_to_sensing_frame" />
-        <parent link="${prefix}wrist-sensor.proximal_link" />
-        <child link="${prefix}wrist-sensor.distal_link" />
+      <joint name="${prefix}link7_ft_sensor" type="fixed">
+        <xacro:get_kinematics name="link7_ft_sensor" />
+        <parent link="${prefix}link7_proximal" />
+        <child link="${prefix}link7_distal" />
         <axis xyz="0 0 1" />
       </joint>
 
-      <joint name="${prefix}wrist-sensor.sensing_frame_to_flange" type="fixed">
-        <parent link="${prefix}wrist-sensor.distal_link" />
+      <joint name="${prefix}link7_distal_to_flange" type="fixed">
+        <parent link="${prefix}link7_distal" />
         <child link="${prefix}flange" />
-        <xacro:get_kinematics name="wrist_sensor_sensing_frame_to_flange" />
+        <xacro:get_kinematics name="link7_distal_to_flange" />
       </joint>
 
-      <link name="${prefix}wrist-sensor.base_link">
-        <xacro:get_inertias name="wrist_sensor_base_link" />
+      <link name="${prefix}ft_sensor_base_link">
+        <xacro:get_inertias name="ft_sensor_base_link" />
       </link>
 
-      <link name="${prefix}wrist-sensor.proximal_link">
-        <xacro:get_inertias name="wrist_sensor_proximal_link" />
-        <xacro:get_visuals name="wrist_sensor_proximal_link" />
-        <xacro:get_collisions name="wrist_sensor_proximal_link" />
+      <link name="${prefix}link7_proximal">
+        <xacro:get_inertias name="link7_proximal" />
+        <xacro:get_visuals name="link7_proximal" />
+        <xacro:get_collisions name="link7_proximal" />
       </link>
 
-      <link name="${prefix}wrist-sensor.distal_link">
-        <xacro:get_inertias name="wrist_sensor_distal_link" />
-        <xacro:get_visuals name="wrist_sensor_distal_link" />
-        <xacro:get_collisions name="wrist_sensor_distal_link" />
+      <link name="${prefix}link7_distal">
+        <xacro:get_inertias name="link7_distal" />
+        <xacro:get_visuals name="link7_distal" />
+        <xacro:get_collisions name="link7_distal" />
       </link>
     </xacro:if>
 
     <link name="${prefix}flange">
+      <xacro:if value="${load_mounted_ft_sensor}">
+        <xacro:get_inertias name="ft_sensor_flange" />
+      </xacro:if>
     </link>
 
   </xacro:macro>
