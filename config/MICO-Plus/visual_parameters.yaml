@@ -29,23 +29,3 @@ visual_parameters:
       mesh:
         package: flexiv_description
         path: meshes/MICO-Plus/collision/link2.stl
-  neck_link:
-    visual:
-      shell:
-        mesh:
-          package: flexiv_description
-          path: meshes/MICO-Plus/visual/neck_link.obj
-    collision:
-      mesh:
-        package: flexiv_description
-        path: meshes/MICO-Plus/collision/neck_link.stl
-  head_link:
-    visual:
-      shell:
-        mesh:
-          package: flexiv_description
-          path: meshes/MICO-Plus/visual/head_link.obj
-    collision:
-      mesh:
-        package: flexiv_description
-        path: meshes/MICO-Plus/collision/head_link.stl
