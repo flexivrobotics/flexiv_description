@@ -9,6 +9,7 @@
 
   <xacro:include filename="$(find flexiv_description)/urdf/common/flexiv_common.xacro" />
   <xacro:include filename="$(find flexiv_description)/urdf/common/flexiv_robot.xacro" />
+  <xacro:include filename="$(find flexiv_description)/urdf/common/mico_head.xacro" />
 
   <xacro:macro name="mico_core"
     params="
@@ -16,6 +17,7 @@
     load_gripper:=false
     gripper_type:='Grav'
     load_mounted_ft_sensor:=false
+    load_head:=true
     torso_joint_limits_file:='$(find flexiv_description)/config/MICO-Core/joint_limits.yaml'
     kinematics_parameters_file:='$(find flexiv_description)/config/MICO-Core/default_kinematics.yaml'
     torso_inertia_file:='$(find flexiv_description)/config/MICO-Core/inertia_parameters.yaml'
@@ -60,18 +62,6 @@
       <xacro:get_collisions name="base_link" />
     </link>
 
-    <link name="${torso_prefix}neck_link">
-      <xacro:get_inertias name="neck_link" />
-      <xacro:get_visuals name="neck_link" />
-      <xacro:get_collisions name="neck_link" />
-    </link>
-
-    <link name="${torso_prefix}head_link">
-      <xacro:get_inertias name="head_link" />
-      <xacro:get_visuals name="head_link" />
-      <xacro:get_collisions name="head_link" />
-    </link>
-
     <!-- Torso flange links (massless) -->
     <link name="${torso_prefix}left_flange">
       <inertial>
@@ -103,18 +93,25 @@
       <child link="${torso_prefix}right_flange" />
     </joint>
 
-    <!-- Fixed neck and head -->
-    <joint name="${torso_prefix}neck_joint" type="fixed">
-      <xacro:get_kinematics name="neck_joint" />
+    <!-- Neck flange: where the MICO Head mounts -->
+    <link name="${torso_prefix}neck_flange">
+      <inertial>
+        <mass value="0" />
+        <origin rpy="0 0 0" xyz="0 0 0" />
+        <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0" />
+      </inertial>
+    </link>
+
+    <joint name="${torso_prefix}neck_adapter" type="fixed">
+      <xacro:get_kinematics name="neck_adapter" />
       <parent link="${torso_prefix}base_link" />
-      <child link="${torso_prefix}neck_link" />
+      <child link="${torso_prefix}neck_flange" />
     </joint>
 
-    <joint name="${torso_prefix}head_joint" type="fixed">
-      <xacro:get_kinematics name="head_joint" />
-      <parent link="${torso_prefix}neck_link" />
-      <child link="${torso_prefix}head_link" />
-    </joint>
+    <!-- The MICO Head; load_head:=false leaves the neck flange free -->
+    <xacro:if value="${load_head}">
+      <xacro:mico_head prefix="${torso_prefix}" parent="${torso_prefix}neck_flange" />
+    </xacro:if>
 
     <!-- Left arm (Enlight-L): no world link, no base joint (we attach it below) -->
     <xacro:flexiv_robot
@@ -131,6 +128,7 @@
       load_mounted_ft_sensor="${load_mounted_ft_sensor}"
       add_world_link="false"
       create_base_joint="false"
+      base_link_body="false"
     />
 
     <!-- Right arm (Enlight-L): no world link, no base joint -->
@@ -148,6 +146,7 @@
       load_mounted_ft_sensor="${load_mounted_ft_sensor}"
       add_world_link="false"
       create_base_joint="false"
+      base_link_body="false"
     />
 
     <!-- Attach arm base_links to torso flanges (identity: adapter joint already orients flange) -->

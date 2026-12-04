@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro">
+
+  <!--
+    MICO Head: neck and head, fixed to the neck flange of a MICO body
+    (MICO-Core, MICO-Plus, MICO-Ultra-D, MICO-Ultra-O).
+    Links: <prefix>neck_link, <prefix>head_link, with <prefix> the body's torso prefix.
+  -->
+
+  <xacro:include filename="$(find flexiv_description)/urdf/common/flexiv_common.xacro" />
+
+  <xacro:macro name="mico_head"
+    params="
+    prefix
+    parent
+    head_cfg:='$(find flexiv_description)/config/MICO-Head'
+    ">
+
+    <xacro:read_model_data
+      joint_limits_parameters_file="${head_cfg}/joint_limits.yaml"
+      kinematics_parameters_file="${head_cfg}/kinematics.yaml"
+      inertia_parameters_file="${head_cfg}/inertia_parameters.yaml"
+      visual_parameters_file="${head_cfg}/visual_parameters.yaml" />
+
+    <link name="${prefix}neck_link">
+      <xacro:get_inertias name="neck_link" />
+      <xacro:get_visuals name="neck_link" />
+      <xacro:get_collisions name="neck_link" />
+    </link>
+
+    <link name="${prefix}head_link">
+      <xacro:get_inertias name="head_link" />
+      <xacro:get_visuals name="head_link" />
+      <xacro:get_collisions name="head_link" />
+    </link>
+
+    <joint name="${prefix}neck_joint" type="fixed">
+      <xacro:get_kinematics name="neck_joint" />
+      <parent link="${parent}" />
+      <child link="${prefix}neck_link" />
+    </joint>
+
+    <joint name="${prefix}head_joint" type="fixed">
+      <xacro:get_kinematics name="head_joint" />
+      <parent link="${prefix}neck_link" />
+      <child link="${prefix}head_link" />
+    </joint>
+
+  </xacro:macro>
+
+</robot>

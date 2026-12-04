@@ -112,18 +112,35 @@ inertia_parameters:
       iyz: 0.002
       izz: 0.0044
   link7:
-    mass: 0.736
+    mass: 0.6366
     origin:
       x: 0.0
       y: 0.0002
-      z: -0.0216
-      roll: 0
-      pitch: 0
-      yaw: 0
+      z: -0.0137
+      roll: 0.0
+      pitch: 0.0
+      yaw: 0.0
     inertia:
-      ixx: 0.001
+      ixx: 0.000642
       ixy: 0.0
       ixz: 0.0
-      iyy: 0.001
+      iyy: 0.00064
+      iyz: 1e-06
+      izz: 0.000777
+  # Flange body: the end of link7 the FT Sensor is mounted in place of.
+  link7_removable_shell:
+    mass: 0.0994
+    origin:
+      x: 0.0
+      y: 0.0
+      z: 0.0073
+      roll: 0.0
+      pitch: 0.0
+      yaw: 0.0
+    inertia:
+      ixx: 6.3e-05
+      ixy: 0.0
+      ixz: 0.0
+      iyy: 6.5e-05
       iyz: 0.0
-      izz: 0.0009
+      izz: 0.000123
