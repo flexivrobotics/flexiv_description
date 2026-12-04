@@ -15,35 +15,3 @@ inertia_parameters:
       iyy: 1.287
       iyz: -0.027
       izz: 0.196
-  neck_link:
-    mass: 0.8
-    origin:
-      x: 0.00086711
-      y: -0.00028073
-      z: 0.046211
-      roll: 0
-      pitch: 0
-      yaw: 0
-    inertia:
-      ixx: 0.002
-      ixy: 0.000
-      ixz: 0.000
-      iyy: 0.002
-      iyz: 0.000
-      izz: 0.000
-  head_link:
-    mass: 2.6
-    origin:
-      x: 0.059677
-      y: 1.0703E-06
-      z: 0.017334
-      roll: 0
-      pitch: 0
-      yaw: 0
-    inertia:
-      ixx: 0.008
-      ixy: 0.000
-      ixz: 0.000
-      iyy: 0.005
-      iyz: 0.000
-      izz: 0.012

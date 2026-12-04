@@ -1,0 +1,31 @@
+visual_parameters:
+  link1:
+    visual:
+      shell:
+        mesh:
+          package: flexiv_description
+          path: meshes/MICO-Ultra-O/visual/link1.obj
+    collision:
+      mesh:
+        package: flexiv_description
+        path: meshes/MICO-Ultra-O/collision/link1.stl
+  link2:
+    visual:
+      shell:
+        mesh:
+          package: flexiv_description
+          path: meshes/MICO-Ultra-O/visual/link2.obj
+    collision:
+      mesh:
+        package: flexiv_description
+        path: meshes/MICO-Ultra-O/collision/link2.stl
+  base_link:
+    visual:
+      shell:
+        mesh:
+          package: flexiv_description
+          path: meshes/MICO-Ultra-O/visual/base_link.obj
+    collision:
+      mesh:
+        package: flexiv_description
+        path: meshes/MICO-Ultra-O/collision/base_link.stl
